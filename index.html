@@ -492,6 +492,47 @@
   @media (prefers-reduced-motion: reduce) { .music.on .bars i { animation: none; height: 12px; } }
   .hero .marble::after { display: none; }
   .hero .families { margin-top: 46px; }
+
+  /* ---------- Flap: two hinged segments (the tip lags behind, so the paper bends) ---------- */
+  .fa, .tip { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .tip { transform-origin: 50% 50%; will-change: transform; }
+  .pf { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .fa .pf.out { filter: drop-shadow(0 8px 9px rgba(20, 35, 60, .4)); }
+  .pf.in { transform: rotateY(180deg); }
+  .fs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+  .sh { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: opacity; }
+  .sh.shi { transform: rotateY(180deg); }
+  .bw { position: absolute; inset: 0; overflow: hidden; pointer-events: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .bd { position: absolute; left: 0; right: 0; top: -34%; height: 34%; will-change: transform;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0)); }
+  .fs.a, .sh.a, .bw.a { clip-path: polygon(-1% 0, 101% 0, 74.8% 50.4%, 25.2% 50.4%); }
+  .fs.b, .sh.b, .bw.b { clip-path: polygon(24.8% 49.6%, 75.2% 49.6%, 50% 100%); }
+
+  /* ---------- Cheaper layers: no blend modes or blurs on anything that moves ---------- */
+  .glow { filter: none; mix-blend-mode: normal;
+    background: radial-gradient(closest-side, rgba(255, 240, 205, .8), rgba(255, 228, 164, .35) 55%, rgba(255, 228, 164, 0)); }
+  .grain { mix-blend-mode: normal; opacity: .09; }
+  .sheen { background: none; animation: none; overflow: hidden; mix-blend-mode: normal; }
+  .sheen::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 220%; will-change: transform;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .4) 50%, transparent 58%);
+    animation: sheenMove 6.5s cubic-bezier(.4, 0, .2, 1) infinite; }
+  @keyframes sheenMove { 0% { transform: translateX(-45%); } 55%, 100% { transform: translateX(45%); } }
+  .fleck { will-change: transform, opacity; }
+
+  /* ---------- Names: write-on reveal done with transforms only (no clip-path repaint, no filter) ---------- */
+  .write { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: initial; color: inherit;
+    animation: none; clip-path: none; filter: none; overflow: hidden; }
+  .hero .names { filter: none; }
+  .write .wm { display: inline-block; transform: translateX(-101%); will-change: transform; }
+  .write .wc { position: relative; display: inline-block; transform: translateX(101%); will-change: transform; }
+  .write .ws { position: absolute; left: 0; top: 0; color: transparent; white-space: nowrap;
+    text-shadow: 0 2px 6px rgba(4, 10, 26, .85), 0 6px 18px rgba(4, 10, 26, .5); }
+  .write .wt { position: relative; z-index: 1; display: inline-block; white-space: nowrap; color: transparent; -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(100deg, #c99d52 0%, #edd18f 18%, #fff3cf 30%, #e2bd76 44%, #c99d52 58%, #f7dda2 76%, #c99d52 100%);
+    background-size: 230% 100%; background-position: 0 0; -webkit-background-clip: text; background-clip: text;
+    animation: foil2 11s ease-in-out infinite alternate; }
+  @keyframes foil2 { 0%, 55% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .write .wm, .write .wc { transform: none; } .write .wt { animation: none; } }
 </style>
 </head>
 <body class="locked">
@@ -592,29 +633,41 @@
     <div class="flap-shadow"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100L50 100Z" fill="#14233d"/></svg></div>
 
     <div class="flap">
-      <svg class="face out" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="fOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d3e1"/><stop offset=".55" stop-color="#b1c0d2"/><stop offset="1" stop-color="#93a5bb"/></linearGradient>
-          <pattern id="foil" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="3.2" height="3.2" fill="#122443"/><path d="M0 1.6H3.2" stroke="#cfa766" stroke-opacity=".3" stroke-width=".35"/>
-          </pattern>
-        </defs>
-        <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)" stroke="rgba(55,78,108,.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-        <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(55,78,108,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <path d="M7 3H93L50 88Z" transform="translate(0 .7)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <defs><clipPath id="flapClip"><path d="M-.4 0H100.4L50 100Z"/></clipPath>
-          <linearGradient id="bandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-        <g clip-path="url(#flapClip)"><rect class="band" x="-10" y="-34" width="120" height="34" fill="url(#bandG)"/></g>
-        <path class="shade o" d="M-.4 0H100.4L50 100Z" fill="#000" opacity="0"/>
-      </svg>
-      <svg class="face in" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-.4 0H100.4L50 100Z" fill="url(#foil)" stroke="rgba(207,167,102,.65)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-        <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(207,167,102,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <path class="shade i" d="M-.4 0H100.4L50 100Z" fill="#000" opacity="0"/>
-      </svg>
-      <div class="seal">
-        <div class="emboss"><svg><use href="#wax"/></svg></div>
-        <div class="gloss"></div>
+      <div class="fa">
+        <div class="pf out"><svg class="fs a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d3e1"/><stop offset=".55" stop-color="#b1c0d2"/><stop offset="1" stop-color="#93a5bb"/></linearGradient>
+            <pattern id="foil" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="3.2" height="3.2" fill="#122443"/><path d="M0 1.6H3.2" stroke="#cfa766" stroke-opacity=".3" stroke-width=".35"/>
+            </pattern>
+          </defs>
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)" stroke="rgba(55,78,108,.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(55,78,108,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M7 3H93L50 88Z" transform="translate(0 .7)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg></div>
+        <div class="pf in"><svg class="fs a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#foil)" stroke="rgba(207,167,102,.65)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(207,167,102,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg></div>
+        <i class="sh sho a"></i><i class="sh shi a"></i>
+        <div class="bw a"><i class="bd"></i></div>
+      </div>
+      <div class="tip">
+        <div class="pf out"><svg class="fs b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)" stroke="rgba(55,78,108,.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(55,78,108,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M7 3H93L50 88Z" transform="translate(0 .7)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg></div>
+        <div class="pf in"><svg class="fs b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#foil)" stroke="rgba(207,167,102,.65)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(207,167,102,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        </svg></div>
+        <i class="sh sho b"></i><i class="sh shi b"></i>
+        <div class="bw b"><i class="bd"></i></div>
+        <div class="seal">
+          <div class="emboss"><svg><use href="#wax"/></svg></div>
+          <div class="gloss"></div>
+        </div>
       </div>
     </div>
 
@@ -1010,9 +1063,11 @@ $('#footDate').textContent = CONFIG.dateShort;
 document.title = CONFIG.shortNames;
 
 const splitWords = s => s.split(' ').map(w => `<span class="w">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
-$('#gFirst').textContent = CONFIG.groomFirst;
+const wipe = t => `<span class="wm"><span class="wc"><span class="ws" aria-hidden="true">${t}</span><span class="wt">${t}</span></span></span>`;
+$('#gFirst').innerHTML = wipe(esc(CONFIG.groomFirst));
+$('.hero .amp').innerHTML = wipe('&amp;');
 $('#gLast').textContent = CONFIG.groomLast;
-$('#bFirst').textContent = CONFIG.brideFirst;
+$('#bFirst').innerHTML = wipe(esc(CONFIG.brideFirst));
 $('#bLast').textContent = CONFIG.brideLast;
 {
   const d = new Date(CONFIG.date), f = o => d.toLocaleDateString('en-US', { timeZone: 'Asia/Manila', ...o });
@@ -1187,16 +1242,18 @@ if (!reduced) {
 }
 
 /* ---------- Hero reveal ---------- */
-function startHero() {
-  if (reduced) return;
-  window.__heroTl = createTimeline({ defaults: { ease: 'outQuart' } })
+let heroTl = null;
+function buildHero() {
+  if (heroTl || reduced) return heroTl;
+  heroTl = window.__heroTl = createTimeline({ defaults: { ease: 'outQuart' }, autoplay: false })
     .add('.hero .bk', { opacity: [0, () => utils.random(.12, .3, 2)], scale: [.6, 1], duration: 2400, delay: stagger(120, { from: 'random' }), ease: 'outQuad' }, 0)
     .add(svg.createDrawable('.hero .frame .ln'), { draw: ['0 0', '0 1'], duration: TIMING.frameDraw, ease: 'inOutSine' }, 0)
     .add(svg.createDrawable('.hero .vine'), { draw: ['0 0', '0 1'], opacity: [0, 1], duration: 1800, ease: 'inOutSine' }, 150)
     .add('.hero .g-fol', { opacity: [0, 1], scale: [.94, 1], y: [-10, 0], duration: 1400, ease: 'outQuad' }, 600)
     .add('.hero .r', { scale: [0, 1], rotate: [-80, 0], opacity: [0, 1], duration: TIMING.roseBloom + 300, delay: stagger(110), ease: 'outBack(1.3)' }, 900)
     .add('.hero .families', { y: [20, 0], opacity: [0, 1], duration: TIMING.textRise }, 1000)
-    .add('.hero .write', { clipPath: ['inset(-30% 100% -30% -15%)', 'inset(-30% -15% -30% -15%)'], duration: 1100, delay: stagger(500), ease: 'inOutSine' }, 1200)
+    .add('.hero .write .wm', { x: ['-101%', '0%'], duration: 1100, delay: stagger(500), ease: 'inOutSine' }, 1200)
+    .add('.hero .write .wc', { x: ['101%', '0%'], duration: 1100, delay: stagger(500), ease: 'inOutSine' }, 1200)
     .add('.hero .names .last', { y: [14, 0], opacity: [0, 1], duration: 900, delay: stagger(900) }, 1900)
     .add('.hero .reveal:not(.families):not(.last)', { y: [22, 0], opacity: [0, 1], duration: TIMING.textRise, delay: stagger(110) }, 3000)
     .call(() => {
@@ -1204,7 +1261,10 @@ function startHero() {
       animate('.hero .bk', { y: () => utils.random(-26, 26), x: () => utils.random(-14, 14), duration: () => utils.random(5000, 8500), loop: true, alternate: true, ease: 'inOutSine' });
       startDust();
     }, 4200);
+  return heroTl;
 }
+function startHero() { if (reduced) return; buildHero().play(); }
+(window.requestIdleCallback || (f => setTimeout(f, 700)))(() => buildHero());
 
 /* ---------- Music ---------- */
 // Plays your own track if CONFIG.music is set, otherwise a soft generated piano-and-strings ambience.
@@ -1312,12 +1372,14 @@ const Music = (() => {
   });
 
   return {
+    prepare() { if (!ctx && !CONFIG.music) { init(); nextTime = ctx.currentTime + .15; } },
     start() { if (pref() !== 'off') set(true); },
     reveal() { btn.classList.add('show'); },
     get state() { return { on, ctx: ctx && ctx.state, bars: bar }; },
   };
 })();
 window.__music = Music;
+(window.requestIdleCallback || (f => setTimeout(f, 900)))(() => Music.prepare());
 
 /* ---------- Intro envelope ---------- */
 const intro = $('#intro');
@@ -1356,9 +1418,10 @@ function openEnvelope() {
     .add(envEl, { scale: [1.03, 1.46], duration: 5000, ease: EASE.cam }, 250)
     // 3 — the flap lifts toward the viewer; light slides over the curve of the paper, its shadow relaxes
     .add('.flap', { rotateX: [0, 180], duration: 2000, ease: EASE.flap }, 400)
-    .add('.shade.o', { opacity: [0, .7], duration: 1000, ease: 'cubicBezier(.5, 0, 1, 1)' }, 400)
-    .add('.shade.i', { opacity: [.7, 0], duration: 1000, ease: 'cubicBezier(0, 0, .5, 1)' }, 1400)
-    .add('.band', { y: [-34, 125], duration: 1300, ease: EASE.soft }, 500)
+    .add('.tip', { rotateX: [{ to: -34, duration: 800 }, { to: 0, duration: 1200 }], ease: 'inOutSine' }, 450)
+    .add('.sho', { opacity: [0, .7], duration: 1000, ease: 'cubicBezier(.5, 0, 1, 1)' }, 400)
+    .add('.shi', { opacity: [.7, 0], duration: 1000, ease: 'cubicBezier(0, 0, .5, 1)' }, 1400)
+    .add('.bd', { y: ['0%', '430%'], duration: 1300, ease: EASE.soft }, 500)
     .add('.flap-shadow', { opacity: [.5, 0], scaleY: [1, .15], y: [0, 20], duration: 1600, ease: EASE.soft }, 400)
     .add('.grain, .vig, .sheen', { opacity: 0, duration: 900, ease: EASE.soft }, 1500)
     .call(() => { $('.flap').style.visibility = 'hidden'; }, 2300)
