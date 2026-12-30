@@ -610,6 +610,7 @@
   .seal::before { content: ""; position: absolute; inset: -11%; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(24, 40, 68, 0) 60%, rgba(24, 40, 68, .13) 69%, rgba(24, 40, 68, 0) 73%, rgba(255, 255, 255, .3) 75.5%, rgba(255, 255, 255, 0) 79%); }
   .seal .emboss svg { filter: drop-shadow(-.6px -.6px .3px rgba(255, 246, 220, .85)) drop-shadow(1px 1.4px .9px rgba(60, 40, 10, .45)); }
+  footer .credit { display: block; margin-top: 18px; font-family: var(--serif); font-style: italic; font-size: 13px; letter-spacing: .02em; color: rgba(241, 231, 214, .45); }
 </style>
 </head>
 <body class="locked">
@@ -905,6 +906,7 @@
   <footer>
     <span class="fn" id="footNames"></span>
     <span id="footDate"></span>
+    <small class="credit">Music: “Romantic Violin Waltz” by Good_B_Music · Pixabay</small>
   </footer>
 </main>
 
@@ -982,7 +984,7 @@ const CONFIG = {
   ],
   galleryTitle: 'Our Story',
   gallerySub: 'Prenup moments',
-  music: '',            // your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
+  music: 'audio/violin-waltz.mp3',   // recorded track (leave empty '' to use the built-in generated music). Your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
   officer: 'Rev. Fr. Gerald Mariano Pascual',
   officerLabel: 'Wedding Officiant',
   // Each row: { t } shared title or { tl, tr } separate titles; l / r are the left / right name lists.
@@ -1586,7 +1588,7 @@ const Music = (() => {
   async function play() {
     if (CONFIG.music) {
       if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.preload = 'auto'; audioEl.volume = 0; }
-      try { await audioEl.play(); animate(audioEl, { volume: VOL, duration: 2500, ease: 'linear' }); } catch { /* blocked or missing file */ }
+      try { await audioEl.play(); animate(audioEl, { volume: .65, duration: 2500, ease: 'linear' }); } catch { /* blocked or missing file */ }
       return;
     }
     if (!ctx) { init(); nextTime = ctx.currentTime + .15; }
@@ -1618,11 +1620,14 @@ const Music = (() => {
   });
 
   return {
-    prepare() { if (!ctx && !CONFIG.music) { init(); nextTime = ctx.currentTime + .15; } },
+    prepare() {
+      if (CONFIG.music) { if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.preload = 'auto'; audioEl.volume = 0; } return; }
+      if (!ctx) { init(); nextTime = ctx.currentTime + .15; }
+    },
     start() { if (pref() !== 'off') set(true); },
     reveal() { btn.classList.add('show'); },
     get level() { if (!analyser) return 0; const d = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, x) => a + x * x, 0) / d.length); },
-    get state() { return { on, ctx: ctx && ctx.state, bars: bar }; },
+    get state() { return { on, ctx: ctx && ctx.state, bars: bar, audio: audioEl && { t: +audioEl.currentTime.toFixed(1), d: +(audioEl.duration || 0).toFixed(1), paused: audioEl.paused, vol: +audioEl.volume.toFixed(2) } }; },
   };
 })();
 window.__music = Music;
