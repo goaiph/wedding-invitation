@@ -1486,14 +1486,21 @@ function startHero() { if (reduced) return; buildHero().play(); }
 // Browsers only allow sound after a tap, so it starts when the envelope is tapped; the button mutes/unmutes.
 const Music = (() => {
   const btn = $('#music');
-  const VOL = 0.55, BEAT = 60 / 66;
-  // I – V – vi – iii – IV – I – IV – V, in D
+  const VOL = 1.0, BEAT = 60 / 56, BAR = BEAT * 3;
+  // A gentle waltz in D with a fairy-tale shimmer:  I – vi – IVmaj7 – V   ·   I – iii – ii7 – V
+  // arp = harp notes (one per eighth), pad = string chord, bass = root, mel = [beat, midi, beats] for the music-box melody
   const PROG = [
-    { b: 38, n: [62, 66, 69, 74] }, { b: 45, n: [61, 64, 69, 73] }, { b: 47, n: [62, 66, 71, 74] }, { b: 42, n: [61, 66, 69, 73] },
-    { b: 43, n: [59, 62, 67, 71] }, { b: 38, n: [62, 66, 69, 74] }, { b: 43, n: [59, 62, 67, 71] }, { b: 45, n: [61, 64, 69, 73] },
+    { bass: 38, arp: [50, 57, 62, 66, 69, 74], pad: [62, 66, 69], mel: [[0, 81, 1.5], [1.5, 78, .5], [2, 81, 1]] },
+    { bass: 35, arp: [47, 54, 59, 62, 66, 71], pad: [62, 66, 71], mel: [[0, 83, 1.5], [1.5, 81, .5], [2, 78, 1]] },
+    { bass: 43, arp: [43, 50, 55, 59, 62, 66], pad: [62, 67, 71], mel: [[0, 83, 1], [1, 86, 1], [2, 83, 1]] },
+    { bass: 45, arp: [45, 52, 57, 61, 64, 69], pad: [61, 64, 69], mel: [[0, 85, 1.5], [1.5, 83, .5], [2, 81, 1]] },
+    { bass: 38, arp: [50, 57, 62, 66, 69, 74], pad: [62, 66, 69], mel: [[0, 86, 1.5], [1.5, 81, .5], [2, 78, 1]] },
+    { bass: 42, arp: [42, 49, 54, 57, 61, 66], pad: [61, 66, 69], mel: [[0, 85, 1.5], [1.5, 81, .5], [2, 78, 1]] },
+    { bass: 40, arp: [40, 47, 52, 55, 59, 62], pad: [62, 67, 71], mel: [[0, 83, 1], [1, 86, 1], [2, 88, 1]] },
+    { bass: 45, arp: [45, 52, 57, 61, 64, 69], pad: [61, 64, 69], mel: [[0, 88, 1.5], [1.5, 85, .5], [2, 81, 1]] },
   ];
-  const PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
-  let on = false, ctx = null, master = null, bus = null, timer = null, nextTime = 0, bar = 0, audioEl = null;
+  const SPARKLE = [86, 88, 90, 93, 95, 98];
+  let on = false, ctx = null, master = null, bus = null, analyser = null, timer = null, nextTime = 0, bar = 0, audioEl = null;
   const f = m => 440 * 2 ** ((m - 69) / 12);
   const pref = () => { try { return localStorage.getItem('wedding-music'); } catch { return null; } };
   const save = v => { try { localStorage.setItem('wedding-music', v); } catch { /* private mode */ } };
@@ -1503,53 +1510,77 @@ const Music = (() => {
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0;
     bus = ctx.createGain();
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-    const len = Math.floor(ctx.sampleRate * 3), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+    const len = Math.floor(ctx.sampleRate * 4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
       const d = ir.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
     }
     const verb = ctx.createConvolver(); verb.buffer = ir;
-    const wet = ctx.createGain(); wet.gain.value = .5;
-    const dry = ctx.createGain(); dry.gain.value = .75;
+    const wet = ctx.createGain(); wet.gain.value = .62;
+    const dry = ctx.createGain(); dry.gain.value = .7;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
     bus.connect(dry); bus.connect(verb); verb.connect(wet);
-    dry.connect(lp); wet.connect(lp); lp.connect(master); master.connect(ctx.destination);
+    dry.connect(lp); wet.connect(lp); lp.connect(comp); comp.connect(master); master.connect(ctx.destination); master.connect(analyser);
   }
 
-  function tone(freq, t, dur, { type = 'triangle', gain = .1, attack = .01 } = {}) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(gain, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(bus);
-    o.start(t); o.stop(t + dur + .05);
+  function out(node, pan = 0) {
+    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus); }
+    else node.connect(bus);
   }
-  function pad(freq, t, dur, gain) {
-    for (const det of [-6, 6]) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = freq; o.detune.value = det;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(gain, t + 1.4);
-      g.gain.setValueAtTime(gain, t + dur - 1.4);
-      g.gain.linearRampToValueAtTime(0, t + dur);
-      o.connect(g); g.connect(bus);
-      o.start(t); o.stop(t + dur + .05);
+  // music-box / celesta: a pure tone plus a few bright, inharmonic partials
+  function bell(freq, t, vel = 1, pan = 0, decay = 2.6) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.085 * vel, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + decay);
+    for (const [m, amp] of [[1, 1], [2.76, .2], [5.4, .07], [8.93, .03]]) {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq * m; og.gain.value = amp;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + decay + .05);
+    }
+    out(g, pan);
+  }
+  // harp pluck
+  function harp(freq, t, vel = 1, pan = 0) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * vel, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
+    for (const [type, m, amp] of [['triangle', 1, 1], ['sine', 2, .35], ['sine', 3, .12]]) {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = type; o.frequency.value = freq * m; og.gain.value = amp;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.5);
+    }
+    out(g, pan);
+  }
+  // warm string pad that swells under each bar
+  function strings(midis, t, dur) {
+    for (const m of midis) for (const det of [-8, 8]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = f(m - 12); o.detune.value = det;
+      lp.type = 'lowpass'; lp.frequency.value = 1100;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.0085, t + 1.4);
+      g.gain.setValueAtTime(.0085, t + dur - 1); g.gain.linearRampToValueAtTime(0, t + dur + .8);
+      o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .9);
     }
   }
+  function bass(freq, t, dur) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+
   function scheduleBar(t, i) {
     const ch = PROG[i % PROG.length], e = BEAT / 2;
-    ch.n.slice(0, 3).forEach(m => pad(f(m - 12), t, BEAT * 4 + 1.2, .026));
-    tone(f(ch.b), t, BEAT * 3.8, { type: 'sine', gain: .12, attack: .04 });
-    PATTERN.forEach((p, k) => {
-      const vel = (k % 2 ? .55 : .8) * (.85 + Math.random() * .3), m = ch.n[p], at = t + k * e + Math.random() * .012;
-      tone(f(m), at, 2.2, { gain: .085 * vel });
-      tone(f(m + 12), at + .004, 1.4, { type: 'sine', gain: .03 * vel });
-    });
-    tone(f(ch.n[3] + 12), t, BEAT * 3.5, { type: 'sine', gain: .045, attack: .25 });
+    strings(ch.pad, t, BAR + .6);
+    bass(f(ch.bass), t, BAR * .95);
+    ch.arp.forEach((m, k) => harp(f(m), t + k * e + Math.random() * .01, (.7 + k * .05) * (.9 + Math.random() * .2), -.35 + k * .14));
+    // the melody takes a little flourish on later passes
+    ch.mel.forEach(([beat, m, len]) => bell(f(m), t + beat * BEAT + Math.random() * .008, 1.15, .15, 2.2 + len));
+    // sparkles — random high twinkles
+    for (let k = 0; k < 6; k++) if (Math.random() < .32) bell(f(SPARKLE[(Math.random() * SPARKLE.length) | 0]), t + k * e + .03, .2 + Math.random() * .15, Math.random() * 1.6 - .8, 2);
   }
   function pump() {
-    while (nextTime < ctx.currentTime + 1.2) { scheduleBar(nextTime, bar++); nextTime += BEAT * 4; }
+    while (nextTime < ctx.currentTime + 1.2) { scheduleBar(nextTime, bar++); nextTime += BAR; }
   }
 
   async function play() {
@@ -1590,6 +1621,7 @@ const Music = (() => {
     prepare() { if (!ctx && !CONFIG.music) { init(); nextTime = ctx.currentTime + .15; } },
     start() { if (pref() !== 'off') set(true); },
     reveal() { btn.classList.add('show'); },
+    get level() { if (!analyser) return 0; const d = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, x) => a + x * x, 0) / d.length); },
     get state() { return { on, ctx: ctx && ctx.state, bars: bar }; },
   };
 })();
