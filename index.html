@@ -568,6 +568,31 @@
   #viewer .vnav.prev { left: 12px; } #viewer .vnav.next { right: 12px; }
   @media (hover: hover) and (pointer: fine) { #viewer .vnav { display: block; } }
   @media (prefers-reduced-motion: reduce) { .tile { opacity: 1; } .arch img, .tile img { transition: none; } }
+
+  /* ---------- PDF update: details, attire, notes ---------- */
+  .hero .families.sub { font-family: var(--serif); font-style: italic; font-size: 18px; letter-spacing: .02em; text-transform: none; color: var(--gold2); margin-top: 4px; }
+  .vhead { margin-bottom: 8px; }
+  .venues .vsub { font-size: 11.5px; letter-spacing: .32em; color: var(--muted); }
+  .venues h2 { font-size: 54px; }
+  .venues .vdate { font-style: italic; font-size: 19px; color: var(--ivory); margin: 2px 0 26px; }
+  .card .arrive { font-style: italic; color: var(--gold2); margin-top: 10px; font-size: 16px; }
+  .arrive-note { font-style: italic; color: var(--muted); max-width: 310px; margin: 6px auto 0; font-size: 16.5px; line-height: 1.45; }
+  .motif .asub, .notes .nsub { font-size: 11.5px; letter-spacing: .32em; color: var(--muted); }
+  .dress .spt { font-family: var(--caps); font-weight: 600; font-size: 13px; letter-spacing: .26em; color: var(--gold2); margin: 26px 0 2px; }
+  .pal-title { font-family: var(--caps); font-weight: 600; font-size: 13px; letter-spacing: .26em; color: var(--gold2); text-transform: uppercase; margin-top: 26px; }
+  .swatches { flex-wrap: nowrap; gap: 18px 6px; max-width: 335px; margin: 22px auto 0; justify-content: center; }
+  .swatch { width: 62px; text-align: center; font-size: 9px; letter-spacing: .06em; line-height: 1.35; gap: 9px; }
+  .swatch i { width: 50px; height: 50px; box-shadow: 0 0 0 4px var(--navy3), 0 0 0 5px rgba(207, 167, 102, .45); }
+  .pal-note { max-width: 310px; margin: 26px auto 0; font-style: italic; color: var(--gold2); line-height: 1.45; }
+  .eg .esub { font-style: italic; color: var(--muted); font-size: 15.5px; margin: -2px auto 10px; max-width: 300px; line-height: 1.35; }
+  .eg .cols .esub { margin: -2px 0 8px; font-size: 14.5px; }
+  .eg .officer-name { font-size: 20px; }
+  .notes h2 { font-size: 52px; }
+  .notes .card { margin-top: 24px; text-align: center; }
+  .notes .card h3 { font-size: 38px; }
+  .notes .card .lbl { font-size: 11px; }
+  .notes .card p.t { color: var(--ivory); line-height: 1.5; margin-top: 12px; font-size: 17.5px; }
+  .notes .card .hash { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: .02em; font-size: clamp(22px, 6.6vw, 28px); color: var(--gold2); line-height: 1.25; margin-top: 10px; word-break: break-word; }
 </style>
 </head>
 <body class="locked">
@@ -731,6 +756,7 @@
 
     <div class="content">
       <p class="families reveal" data-cfg="families"></p>
+      <p class="families sub reveal" data-cfg="tagline"></p>
       <h1 class="names" id="names">
         <span class="nm"><span class="first write" id="gFirst"></span><span class="last reveal" id="gLast"></span></span>
         <span class="amp write">&amp;</span>
@@ -792,8 +818,34 @@
   <!-- ============ CEREMONY & RECEPTION ============ -->
   <section class="venues" data-anim="venues">
     <div class="marble"></div>
+    <div data-anim="stagger" class="vhead">
+      <p class="caps vsub stg">The celebration</p>
+      <h2 class="script stg">Wedding Details</h2>
+      <p class="vdate stg">Friday, the ninth of April</p>
+    </div>
     <div class="card stg" id="ceremonyCard"></div>
     <div class="card stg" id="receptionCard"></div>
+    <p class="arrive-note stg" data-cfg="arriveNote"></p>
+  </section>
+
+  <!-- ============ WEDDING ATTIRE ============ -->
+  <section class="motif" data-anim="motif">
+    <p class="caps asub stg">Dress for the occasion</p>
+    <h2 class="script stg">Wedding Attire</h2>
+    <div class="dress stg" id="dress"></div>
+    <div class="heart-div stg" style="margin-top:30px"><svg><use href="#heart"/></svg></div>
+    <p class="pal-title stg" id="palTitle"></p>
+    <div class="swatches" id="swatches"></div>
+    <p class="pal-note stg" id="palNote"></p>
+    <div class="heart-div stg" style="margin-top:34px"><svg><use href="#heart"/></svg></div>
+    <p class="tagline stg" data-cfg="motifTagline"></p>
+    <div class="looks stg">
+      <p class="lk-title">The entourage’s look</p>
+      <div class="strip" id="looks"></div>
+      <p class="lk-hint">Swipe to see each look →</p>
+      <button class="btn" id="viewBoard" type="button">View full motif board</button>
+      <p class="mquote" data-cfg="motifQuote"></p>
+    </div>
   </section>
 
   <!-- ============ ENTOURAGE ============ -->
@@ -806,20 +858,12 @@
     <div id="entourageList"></div>
   </section>
 
-  <!-- ============ MOTIF & DRESS CODE ============ -->
-  <section class="motif" data-anim="motif">
-    <h2 class="script stg">Wedding Motif</h2>
-    <div class="swatches" id="swatches"></div>
-    <p class="tagline stg" data-cfg="motifTagline"></p>
-    <div class="looks stg">
-      <p class="lk-title">Dress by role</p>
-      <div class="strip" id="looks"></div>
-      <p class="lk-hint">Swipe to see each look →</p>
-      <button class="btn" id="viewBoard" type="button">View full motif board</button>
-      <p class="mquote" data-cfg="motifQuote"></p>
-    </div>
-    <div class="heart-div stg" style="margin-top:34px"><svg><use href="#heart"/></svg></div>
-    <div class="dress stg" id="dress"></div>
+  <!-- ============ GUEST NOTES ============ -->
+  <section class="notes" id="notes" data-anim="stagger">
+    <div class="marble"></div>
+    <p class="caps nsub stg">A note for our guests</p>
+    <h2 class="script stg">Good to Know</h2>
+    <div id="noteCards"></div>
   </section>
 
   <!-- ============ RSVP ============ -->
@@ -847,7 +891,6 @@
     <div class="heart-div stg"><svg><use href="#heart"/></svg></div>
     <p class="stg">Tap for directions on your phone.</p>
     <div class="btns stg" id="mapBtns"></div>
-    <p class="tag stg" data-cfg="hashtag"></p>
   </section>
 
   <footer>
@@ -869,29 +912,36 @@ const CONFIG = {
   groomFirst: 'Patrick John', groomLast: 'C. Bonagua',
   brideFirst: 'Ginalynn', brideLast: 'M. Reyes',
   initials: ['P', 'G'],
-  families: 'Together with their families',
-  quote: '“We held onto faith, whispered ‘soon’ in every prayer — and today, God said, ‘it’s time.’”',
-  request: 'request the honor of your presence as they unite in the Sacrament of Holy Matrimony',
+  families: 'A Date With Destiny',
+  tagline: 'Two hearts. One beautiful day.',
+  quote: '“We held onto faith, whispered ‘soon’ in every prayer, and today, God said, ‘It’s time.’”',
+  request: 'With joyful hearts, we invite you to celebrate the union of our love.',
   date: '2027-04-09T14:00:00+08:00',            // ceremony start (Philippine time)
   calendarEnd: '2027-04-09T22:00:00+08:00',     // end time used for "Add to calendar"
   dateLong: 'Friday, April 9, 2027',
   dateShort: '04 · 09 · 2027',
-  timeLong: '2:00 o’clock in the afternoon',
+  timeLong: '2:00 in the afternoon',
   ceremony: {
     place: 'Diocesan Shrine & Parish of St. Columban',
-    city: 'Olongapo City',
+    city: 'Olongapo City, Zambales',
+    time: '2:00 PM',
+    note: 'Kindly arrive by 1:00 PM.',
     maps: 'Diocesan Shrine and Parish of St. Columban, Olongapo City',
   },
   reception: {
     place: 'The Aurora Subic Hotel',
-    address: 'Blk 23, Lot 2, Waterfront Road, Subic Bay Freeport Zone, Olongapo City',
+    address: 'Block 23, Waterfront Road, Subic Bay Freeport Zone, Olongapo City',
+    time: '4:00 PM',
     maps: 'The Aurora Subic Hotel, Waterfront Road, Subic Bay Freeport Zone',
   },
   motif: [
     { name: 'Midnight Blue', color: '#0f1b30' },
-    { name: 'Off White', color: '#f3ecdf' },
+    { name: 'Dusty Blue', color: '#8da2bc' },
+    { name: 'Champagne Beige', color: '#dcc6a0' },
     { name: 'Gold', color: 'linear-gradient(135deg,#f3dca6,#cfa766 50%,#9c7843)' },
+    { name: 'Slate Blue', color: '#5f7392' },
   ],
+  arriveNote: 'We kindly ask you to arrive early so we may share every moment of our celebration together.',
   motifTagline: 'Timeless • Elegant • Unforgettable',
   motifQuote: 'A love written in faith, sealed in forever.',
   // Crops of images/motif.webp (1536×1024): [label, x, y, width, height]
@@ -904,11 +954,13 @@ const CONFIG = {
     ['Veil Bearer', 1120, 716, 170, 190], ['Train Bearers', 1292, 716, 236, 190],
   ],
   dress: {
-    title: 'Dress Code',
-    formal: 'Formal Attire',
-    gentlemen: 'Midnight Blue, Black, or Beige Suit/Barong',
-    ladies: 'Long Gown or Cocktail Dress in Midnight Blue, Beige, or Soft Champagne',
-    note: 'Kindly refrain from wearing pure white, as this color is reserved for the Bride.',
+    title: 'Wedding Attire',
+    formal: 'Formal or semi-formal',
+    sponsorsLabel: 'Principal Sponsors',
+    gentlemen: 'Black suit with a gold necktie',
+    ladies: 'Champagne or gold long gown',
+    paletteTitle: 'Guest Color Palette',
+    note: 'We encourage our guests to dress in the colors above and join us in celebrating this special day in style. Please reserve white for the bride and groom.',
   },
   rsvpBy: 'March 9, 2027',
   rsvpEmail: '',        // set an email to receive RSVPs (opens the guest's mail app), e.g. 'pj.ginalynn@gmail.com'
@@ -922,25 +974,38 @@ const CONFIG = {
   galleryTitle: 'Our Story',
   gallerySub: 'Prenup moments',
   music: '',            // your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
-  officer: '',          // Solemnizing Officer — shown only when filled in (it was blank in the sheet)
-  // Each row: { t } shared title, or { tl, tr } separate titles; l / r are the left / right name lists.
+  officer: 'Rev. Fr. Gerald Mariano Pascual',
+  officerLabel: 'Wedding Officiant',
+  // Each row: { t } shared title or { tl, tr } separate titles; l / r are the left / right name lists.
+  // Optional: sub (italic line), sl / sr (italic line under each column title).
   entourage: [
-    { tl: 'Parents of the Groom', tr: 'Parents of the Bride', l: ['Flor C. Bonagua', 'Albert M. Bonagua'], r: ['Gina M. Reyes', 'Edwin P. Reyes'] },
-    { t: 'Principal Sponsors',
-      l: ['Alejandro Jimenez', 'Gregorio Peñas', 'Al J. Ancheta', 'Alexander Vicmundo', 'Mark Mendoza', 'Oliver Malonzo', 'Joey Mangindin', 'Alvin Reyes', 'Michael Sullivan', 'John Aquino'],
-      r: ['Marylyn Planas', 'Mary Violette Peñas', 'Rose Fredeluces Del Rosario', 'Adelaida Manuel', 'Hazel Basangan', 'Norma Lopez', 'Precy Cruz', 'Melinda Castro', 'Ma Katrina Elise Mago', 'Luningning Cagungon'] },
-    { tl: 'Best Man', tr: 'Maid of Honor', l: ['Josh Earl Conrad Paclibar', 'Chatterly Bonagua'], r: ['Ayrra Erica De Vera', 'Adelfa Pabilore'] },
-    { t: 'Cord', l: ['Jordan Aquino'], r: ['Maria Louise Renotas'] },
-    { t: 'Veil', l: ['Jeric Reboso'], r: ['Joyce Castro'] },
-    { t: 'Candle', l: ['Benedict Lopez'], r: ['Patricia Penullar'] },
+    { tl: 'Parents of the Groom', tr: 'Parents of the Bride', l: ['Albert M. Bonagua', 'Flor C. Bonagua'], r: ['Edwin P. Reyes', 'Gina M. Reyes'] },
+    { tl: 'Groom’s Banner Bearers', tr: 'Bride’s Banner Bearers', l: ['Andres Sebastian Reyes', 'Amelia Selene Reyes'], r: ['Edison Reyes', 'Eleazar Reyes'] },
+    { t: 'Principal Sponsors', sub: 'To stand as witnesses as we exchange our vows',
+      l: ['Mr. Alejandro Jimenez', 'Doc. Gregorio Peñas', 'Mr. Al Ancheta', 'Mr. Oliver Malonzo', 'Mr. Mark Mendoza', 'Mr. Wilmore Paclibar', 'Mr. Joey Mangindin', 'Mr. Alvin Reyes', 'Mr. Michael Sullivan'],
+      r: ['Mrs. Marylyn Planas', 'Doc. Mary Violette Peñas', 'Mrs. Maria Lorena Reyes', 'Mrs. Rose Fredeluces Del Rosario', 'Mrs. Hazel Mendoza', 'Mrs. Adelaida Manuel', 'Mrs. Precy Cruz', 'Mrs. Melinda Castro', 'Mrs. Ma. Katrina Elise Mago', 'Mrs. Luningning Cagungon'] },
+    { t: 'Flower Girls', sub: 'To shower our path with flowers', l: ['Ma. Eisha Kim Manuel', 'Alexandrielle Shylee Cruz', 'Sabrina Cura', 'Astrid Amara Blyth Austria'] },
+    { t: 'Bible Bearer', sub: 'To carry the Word of God into our marriage', l: ['Jan Zion Aquino'] },
+    { tl: 'Coin Bearer', tr: 'Ring Bearer', sl: 'Our symbol of treasure', sr: 'Our symbol of love', l: ['Liam Drei Maquio'], r: ['Ethan Jacob Manuel'] },
+    { tl: 'Best Men', tr: 'Maid / Matron of Honor', sub: 'To assist us in our needs', l: ['Chatterly Bonagua', 'Josh Earl Conrad Paclibar'], r: ['Adelfa Pabillore', 'Ayrra Erica De Vera'] },
+    { t: 'Cord', sub: 'To bind us together', l: ['Jordan Aquino'], r: ['Maria Louise Renotas'] },
+    { t: 'Veil', sub: 'To clothe us as one', l: ['Jefferson Minimo'], r: ['Joana Marie Pascubillo'] },
+    { t: 'Candle', sub: 'To light our path', l: ['Benedict Lopez'], r: ['Patricia Penullar'] },
     { tl: 'Groomsmen', tr: 'Bridesmaids',
-      l: ['Bezalel Castro', 'John Roldan Pascubillo', 'Butch Joven Pascubillo', 'Jefferson Minimo', 'Christian Elijah Capus', 'Tristan Enciso', 'CJ Harvey Valdez'],
-      r: ['Anna Casandra Montemayor', 'Vherlyn Claire Malonzo', 'Amifer Jenniel Punla', 'Joana Marie Pascubillo', 'Justine Claire Pascubillo', 'Cherica Marie Cejas', 'Christine Juliane Opiaza'] },
-    { t: 'Flower Girls', l: ['Ma Eisha Kim Manuel', 'Alexandrielle Shylee Cruz', 'Sabrina Cura', 'Astrid Amara Blyth A. Austria'] },
-    { t: 'Ring Bearer', l: ['Wayne Peter Azrael Lumanog'] },
-    { t: 'Coin Bearer', l: ['Liam Drei Maquio'] },
-    { t: 'Bible Bearer', l: ['Jan Zion Aquino'] },
-    { tl: 'Banner Bearers for Groom', tr: 'Banner Bearers for Bride', l: ['Amelia Selene Reyes', 'Andres Sebastian Reyes'], r: ['Edison Reyes', 'Eleazar Reyes'] },
+      l: ['Bezalel Castro', 'John Roldan Pascubillo', 'Butch Joven Pascubillo', 'Jeric Reboso', 'Christian Elijah Capus', 'Tristan Enciso', 'CJ Harvey Valdez'],
+      r: ['Anna Casandra Montemayor', 'Vherlyn Claire Malonzo', 'Amifer Jeniel Punla', 'Joyce Castro', 'Justine Claire Pascubillo', 'Cherica Marie Cejas', 'Christine Juliane Opiaza'] },
+  ],
+  // "A note for our guests" cards
+  notes: [
+    { label: 'Unplugged ceremony', title: 'Gentle Reminder',
+      text: ['As we enter this sacred moment, we humbly ask you to set aside your devices and be fully present with us.',
+             'Once the ceremony concludes and we have officially tied the knot, feel free to capture the joy and help us relive the memories.'] },
+    { label: 'Share your favorite moments', hashtag: true },
+    { label: 'With love & gratitude', title: 'Gift Guide',
+      text: ['Your prayers, love, laughter, and presence are the greatest gifts we could ask for. Should you wish to bless us with a gift, a monetary gift would be sincerely appreciated as we begin our new journey together.'] },
+    { label: 'Adults only • No plus-ones', title: 'An Intimate Celebration',
+      text: ['We truly love your children, but our wedding will be an adults-only celebration, with the exception of children who are part of the ceremony.',
+             'As our celebration has been carefully planned, we kindly ask that only the guests named on the invitation attend. Thank you for understanding.'] },
   ],
 };
 
@@ -1140,15 +1205,18 @@ $('#ceremonyCard').innerHTML = `${corners()}
   ${heart}
   <p class="place">${esc(CONFIG.ceremony.place)}</p>
   <p class="addr">${esc(CONFIG.ceremony.city)}</p>
-  <p class="when">${CONFIG.dateLong} · 2:00 PM</p>
+  <p class="when">${CONFIG.dateLong} · ${CONFIG.ceremony.time}</p>
+  <p class="arrive">${esc(CONFIG.ceremony.note)}</p>
   <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="${mapUrl(CONFIG.ceremony.maps)}">View map</a></div>`;
 
 $('#receptionCard').innerHTML = `${corners()}
+  <p class="lbl">The Reception</p>
   <h3>Reception to Follow</h3>
   ${heart}
   <svg class="hotel" viewBox="0 0 300 160" aria-hidden="true" id="hotelSvg"></svg>
   <p class="place">${esc(CONFIG.reception.place)}</p>
   <p class="addr">${esc(CONFIG.reception.address)}</p>
+  <p class="when">${CONFIG.dateLong} · ${CONFIG.reception.time}</p>
   <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="${mapUrl(CONFIG.reception.maps)}">View map</a></div>`;
 
 // Gold line drawing of the waterfront hotel with palms
@@ -1204,11 +1272,12 @@ $('#looks').innerHTML = CONFIG.looks.map(([name, x, y, w, h]) => `
   addEventListener('keydown', e => e.key === 'Escape' && !lb.hidden && close());
 }
 $('#dress').innerHTML = `
-  <h3>${CONFIG.dress.title.toUpperCase()}</h3>
   <p class="formal">${CONFIG.dress.formal.toUpperCase()}</p>
+  <p class="spt">${CONFIG.dress.sponsorsLabel.toUpperCase()}</p>
   <p class="who">Gentlemen</p><p class="what">${esc(CONFIG.dress.gentlemen)}</p>
-  <p class="who">Ladies</p><p class="what">${esc(CONFIG.dress.ladies)}</p>
-  <p class="note">${esc(CONFIG.dress.note)}</p>`;
+  <p class="who">Ladies</p><p class="what">${esc(CONFIG.dress.ladies)}</p>`;
+$('#palTitle').textContent = CONFIG.dress.paletteTitle;
+$('#palNote').textContent = CONFIG.dress.note;
 
 $('#mapBtns').innerHTML = `
   <a class="btn solid" target="_blank" rel="noopener" href="${mapUrl(CONFIG.ceremony.maps)}">Church</a>
@@ -1217,22 +1286,31 @@ $('#mapBtns').innerHTML = `
 /* ---------- Entourage ---------- */
 {
   const names = a => a.map(n => `<p class="n">${esc(n)}</p>`).join('');
+  const sub = (t, cls = '') => t ? `<p class="esub ${cls}">${esc(t)}</p>` : '';
   const rows = [];
-  if (CONFIG.officer) rows.push(`<div class="eg" data-anim="stagger"><h4 class="stg">Solemnizing Officer</h4><p class="n officer stg">${esc(CONFIG.officer)}</p></div>`);
+  if (CONFIG.officer) rows.push(`<div class="eg" data-anim="stagger"><h4 class="stg">${esc(CONFIG.officerLabel || 'Wedding Officiant')}</h4><p class="n officer-name stg">${esc(CONFIG.officer)}</p></div>`);
   for (const r of CONFIG.entourage) {
     let html;
     if (r.t && !r.r) {
-      html = `<h4 class="stg">${esc(r.t)}</h4><div class="cols one stg"><div>${names(r.l)}</div></div>`;
+      html = `<h4 class="stg">${esc(r.t)}</h4>${sub(r.sub, 'stg')}<div class="cols one stg"><div>${names(r.l)}</div></div>`;
     } else if (r.t) {
-      html = `<h4 class="stg">${esc(r.t)}</h4><div class="cols stg"><div>${names(r.l)}</div><div>${names(r.r)}</div></div>`;
+      html = `<h4 class="stg">${esc(r.t)}</h4>${sub(r.sub, 'stg')}<div class="cols stg"><div>${names(r.l)}</div><div>${names(r.r)}</div></div>`;
     } else {
-      html = `<div class="cols stg"><div><h4>${esc(r.tl)}</h4>${names(r.l)}</div><div><h4>${esc(r.tr)}</h4>${names(r.r)}</div></div>`;
+      html = `<div class="cols stg"><div><h4>${esc(r.tl)}</h4>${sub(r.sl)}${names(r.l)}</div><div><h4>${esc(r.tr)}</h4>${sub(r.sr)}${names(r.r)}</div></div>${sub(r.sub, 'stg')}`;
     }
     rows.push(`<div class="eg" data-anim="stagger">${html}</div>`);
-    if (r.t === 'Principal Sponsors' || r.tl === 'Groomsmen') rows.push(heart);
+    if (r.t === 'Principal Sponsors' || r.t === 'Candle') rows.push(heart);
   }
   $('#entourageList').innerHTML = rows.join('');
 }
+
+/* ---------- Guest notes ---------- */
+$('#noteCards').innerHTML = CONFIG.notes.map(n => `
+  <div class="card stg">${corners()}
+    <p class="lbl">${esc(n.label)}</p>
+    ${n.title ? `<h3>${esc(n.title)}</h3>${heart}` : heart}
+    ${n.hashtag ? `<p class="hash">${esc(CONFIG.hashtag)}</p>` : n.text.map(t => `<p class="t">${esc(t)}</p>`).join('')}
+  </div>`).join('');
 
 /* ---------- Prenup gallery ---------- */
 // ?demo previews the layout with placeholder pictures
@@ -1316,7 +1394,7 @@ $('#calBtn').addEventListener('click', () => {
     `DTSTART:${icsDate(CONFIG.date)}`, `DTEND:${icsDate(CONFIG.calendarEnd)}`,
     `SUMMARY:Wedding of ${CONFIG.shortNames}`,
     `LOCATION:${CONFIG.ceremony.place}\\, ${CONFIG.ceremony.city}`,
-    `DESCRIPTION:Reception to follow at ${CONFIG.reception.place}`,
+    `DESCRIPTION:Reception at ${CONFIG.reception.time} — ${CONFIG.reception.place}`,
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })),
