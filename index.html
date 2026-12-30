@@ -74,7 +74,7 @@
     -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
   }
   #intro .backdrop { position: absolute; inset: 0; }
-  .env { position: relative; height: 100%; width: min(100vw, calc(100svh * .6)); margin: 0 auto; perspective: 1500px; will-change: transform; }
+  .env { position: relative; height: 100%; width: min(100vw, calc(100svh * .7)); margin: 0 auto; perspective: 1500px; will-change: transform; }
   .env > * { position: absolute; }
   .env-back {
     inset: 0; z-index: 1;
@@ -593,6 +593,23 @@
   .notes .card .lbl { font-size: 11px; }
   .notes .card p.t { color: var(--ivory); line-height: 1.5; margin-top: 12px; font-size: 17.5px; }
   .notes .card .hash { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: .02em; font-size: clamp(22px, 6.6vw, 28px); color: var(--gold2); line-height: 1.25; margin-top: 10px; word-break: break-word; }
+
+  /* ---------- Realistic paper ---------- */
+  .pnl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; display: block; overflow: visible; }
+  .shw { position: absolute; inset: 0; z-index: 4; filter: blur(7px); opacity: .5; pointer-events: none; }
+  .shw i { position: absolute; inset: 0; background: #14233d; clip-path: polygon(0 100%, 50% 50%, 100% 100%); transform: translateY(-9px); }
+  .wash { position: absolute; inset: 0; z-index: 4; pointer-events: none; clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 46%, rgba(18, 32, 58, .24)); }
+  .flap-shadow { opacity: .4; }
+  .grain { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' seed='8' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='1.7' diffuseConstant='1.05' lighting-color='%23fff'><feDistantLight azimuth='235' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"); background-size: 300px 300px; mix-blend-mode: multiply; opacity: .3; }
+  .vig { background: radial-gradient(130% 95% at 42% 40%, transparent 55%, rgba(30, 44, 70, .26) 100%); }
+  .env-text .nm { white-space: nowrap; font-size: clamp(25px, 7.6vw, 34px); color: #0f1f3f;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 -.5px 0 rgba(10, 20, 40, .22); }
+  .env-text .dt { font-size: 11px; font-weight: 500; letter-spacing: .36em; color: #1b2f52; font-weight: 600; text-shadow: 0 1px 0 rgba(255, 255, 255, .5); margin-top: 10px; }
+  #intro .hint { font-size: 12px; font-weight: 600; letter-spacing: .36em; color: #1b2f52; text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+  .seal::before { content: ""; position: absolute; inset: -11%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(24, 40, 68, 0) 60%, rgba(24, 40, 68, .13) 69%, rgba(24, 40, 68, 0) 73%, rgba(255, 255, 255, .3) 75.5%, rgba(255, 255, 255, 0) 79%); }
+  .seal .emboss svg { filter: drop-shadow(-.6px -.6px .3px rgba(255, 246, 220, .85)) drop-shadow(1px 1.4px .9px rgba(60, 40, 10, .45)); }
 </style>
 </head>
 <body class="locked">
@@ -603,7 +620,7 @@
     <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f3dca6"/><stop offset=".45" stop-color="#cfa766"/><stop offset=".75" stop-color="#9c7843"/><stop offset="1" stop-color="#e6c891"/>
     </linearGradient>
-    <linearGradient id="goldFoil" gradientUnits="userSpaceOnUse" x1="-55" y1="-55" x2="55" y2="55"><stop offset="0" stop-color="#fbe8b4"/><stop offset=".3" stop-color="#d9b062"/><stop offset=".55" stop-color="#f6dc9c"/><stop offset=".8" stop-color="#b98a3e"/><stop offset="1" stop-color="#e9c47e"/></linearGradient>
+    <linearGradient id="goldFoil" gradientUnits="userSpaceOnUse" x1="-55" y1="-55" x2="55" y2="55"><stop offset="0" stop-color="#f8e5b0"/><stop offset=".2" stop-color="#d3a85a"/><stop offset=".38" stop-color="#f2d58f"/><stop offset=".55" stop-color="#a97a3a"/><stop offset=".72" stop-color="#ebc984"/><stop offset=".88" stop-color="#c0914a"/><stop offset="1" stop-color="#f4dca4"/></linearGradient>
     <radialGradient id="waxGrad" cx=".38" cy=".32" r=".75">
       <stop offset="0" stop-color="#f6dfa8"/><stop offset=".45" stop-color="#d3a95f"/><stop offset=".85" stop-color="#9a7238"/><stop offset="1" stop-color="#7d5a2a"/>
     </radialGradient>
@@ -665,25 +682,21 @@
     </div>
 
     <div class="body-front">
-    <svg class="env-front" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <svg class="pnl l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="lightG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#14233d" stop-opacity=".3"/></linearGradient>
-        <linearGradient id="fL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f93ab"/><stop offset="1" stop-color="#a9bacd"/></linearGradient>
-        <linearGradient id="fR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#7f93ab"/><stop offset="1" stop-color="#a9bacd"/></linearGradient>
-        <linearGradient id="fB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bccadb"/><stop offset=".6" stop-color="#a8b8cb"/><stop offset="1" stop-color="#8b9fb7"/></linearGradient>
+        <linearGradient id="pL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6b6ca"/><stop offset="1" stop-color="#b8c6d6"/></linearGradient>
+        <linearGradient id="pR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dadc2"/><stop offset="1" stop-color="#b0bfd0"/></linearGradient>
+        <linearGradient id="pB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd6e2"/><stop offset=".55" stop-color="#b9c7d7"/><stop offset="1" stop-color="#a5b5c9"/></linearGradient>
       </defs>
-      <g stroke="rgba(55,78,108,.42)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round">
-        <path d="M0 0L50 50L0 100Z" fill="url(#fL)" vector-effect="non-scaling-stroke"/>
-        <path d="M100 0L50 50L100 100Z" fill="url(#fR)" vector-effect="non-scaling-stroke"/>
-        <path d="M0 100L50 50L100 100Z" fill="url(#fB)" vector-effect="non-scaling-stroke"/>
-        <path d="M0 0L50 50L0 100Z" fill="url(#lightG)" stroke="none"/>
-        <path d="M100 0L50 50L100 100Z" fill="url(#lightG)" stroke="none"/>
-        <path d="M0 100L50 50L100 100Z" fill="url(#lightG)" stroke="none"/>
-        <path d="M0 0L50 50L100 0" transform="translate(0 .35)" fill="none" stroke="rgba(255,255,255,.75)" vector-effect="non-scaling-stroke"/>
-        <path d="M0 100L50 50L100 100" transform="translate(0 -.35)" fill="none" stroke="rgba(30,50,80,.42)" vector-effect="non-scaling-stroke"/>
-        <path d="M6 99L50 57L94 99" fill="none" stroke="rgba(55,78,108,.28)" vector-effect="non-scaling-stroke"/>
-      </g>
+      <path d="M0 0L50 50L0 100Z" fill="url(#pL)"/>
     </svg>
+    <svg class="pnl r" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0L50 50L100 100Z" fill="url(#pR)"/></svg>
+    <div class="shw"><i></i></div>
+    <svg class="pnl b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100L50 50L100 100Z" fill="url(#pB)"/>
+      <path d="M0 100L50 50L100 100" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    </svg>
+    <div class="wash"></div>
 
     <div class="env-text">
       <p class="nm" id="introNames"></p>
@@ -696,14 +709,12 @@
       <div class="fa">
         <div class="pf out"><svg class="fs a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="fOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d3e1"/><stop offset=".55" stop-color="#b1c0d2"/><stop offset="1" stop-color="#93a5bb"/></linearGradient>
+            <linearGradient id="fOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0dbe7"/><stop offset=".55" stop-color="#bccada"/><stop offset="1" stop-color="#a4b5c9"/></linearGradient>
             <pattern id="foil" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="3.2" height="3.2" fill="#122443"/><path d="M0 1.6H3.2" stroke="#cfa766" stroke-opacity=".3" stroke-width=".35"/>
             </pattern>
           </defs>
-          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)" stroke="rgba(55,78,108,.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(55,78,108,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-          <path d="M7 3H93L50 88Z" transform="translate(0 .7)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)"/><path d="M0 0L50 100L100 0" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
         </svg></div>
         <div class="pf in"><svg class="fs a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path d="M-.4 0H100.4L50 100Z" fill="url(#foil)" stroke="rgba(207,167,102,.65)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
@@ -714,9 +725,7 @@
       </div>
       <div class="tip">
         <div class="pf out"><svg class="fs b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)" stroke="rgba(55,78,108,.55)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-          <path d="M7 3H93L50 88Z" fill="none" stroke="rgba(55,78,108,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-          <path d="M7 3H93L50 88Z" transform="translate(0 .7)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <path d="M-.4 0H100.4L50 100Z" fill="url(#fOut)"/><path d="M0 0L50 100L100 0" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
         </svg></div>
         <div class="pf in"><svg class="fs b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path d="M-.4 0H100.4L50 100Z" fill="url(#foil)" stroke="rgba(207,167,102,.65)" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
@@ -1052,12 +1061,12 @@ const [I1, I2] = CONFIG.initials;
 
 // Pressed (blind-embossed) monogram — relief comes from highlight/shadow filters in CSS
 $('#wax').innerHTML = `
-  <circle r="54" fill="none" stroke="url(#goldFoil)" stroke-width="3.2"/>
-  <circle r="48.5" fill="none" stroke="url(#goldFoil)" stroke-width="1.4"/>
-  <circle r="29" fill="none" stroke="url(#goldFoil)" stroke-width="1.2"/>
-  ${laurel(39, 112, 245, 9, 5.2, 2.2, 'url(#goldFoil)')}${laurel(39, 68, -65, 9, 5.2, 2.2, 'url(#goldFoil)')}
-  <text x="-9" y="5" text-anchor="middle" style="font-family:'Pinyon Script',cursive;font-size:32px;fill:url(#goldFoil)">${I1}</text>
-  <text x="9" y="20" text-anchor="middle" style="font-family:'Pinyon Script',cursive;font-size:32px;fill:url(#goldFoil)">${I2}</text>`;
+  <circle r="54" fill="none" stroke="url(#goldFoil)" stroke-width="2.8"/>
+  <circle r="49" fill="none" stroke="url(#goldFoil)" stroke-width="1.1"/>
+  <circle r="29" fill="none" stroke="url(#goldFoil)" stroke-width="1.1"/>
+  ${laurel(39, 108, 247, 11, 5, 1.9, 'url(#goldFoil)')}${laurel(39, 72, -67, 11, 5, 1.9, 'url(#goldFoil)')}
+  <text x="-9" y="5" text-anchor="middle" style="font-family:'Pinyon Script',cursive;font-size:31px;fill:url(#goldFoil)">${I1}</text>
+  <text x="9" y="19" text-anchor="middle" style="font-family:'Pinyon Script',cursive;font-size:31px;fill:url(#goldFoil)">${I2}</text>`;
 
 // Crest: laurel wreath + initials
 $('#crest').innerHTML = `
