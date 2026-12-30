@@ -718,7 +718,6 @@
   <footer>
     <span class="fn" id="footNames"></span>
     <span id="footDate"></span>
-    <small class="credit">Music: “Romantic Violin Waltz” by Good_B_Music · Pixabay</small>
   </footer>
 </main>
 
@@ -796,7 +795,8 @@ const CONFIG = {
   ],
   galleryTitle: 'Our Story',
   gallerySub: 'Prenup moments',
-  music: 'audio/violin-waltz.mp3',   // recorded track (leave empty '' to use the built-in generated music). Your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
+  musicEnd: 387,   // seconds: loop back to the start here (skips the silence at the end of the song); 0 = play to the end
+  music: 'audio/wedding-song.m4a',   // recorded track (leave empty '' to use the built-in generated music). Your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
   officer: 'Rev. Fr. Gerald Mariano Pascual',
   officerLabel: 'Wedding Officiant',
   // Each row: { t } shared title or { tl, tr } separate titles; l / r are the left / right name lists.
@@ -1231,8 +1231,8 @@ const Music = (() => {
 
   async function play() {
     if (CONFIG.music) {
-      if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.preload = 'auto'; audioEl.volume = 0; }
-      try { await audioEl.play(); animate(audioEl, { volume: .65, duration: 2500, ease: 'linear' }); } catch { /* blocked or missing file */ }
+      if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.ontimeupdate = () => { if (CONFIG.musicEnd && audioEl.currentTime > CONFIG.musicEnd) audioEl.currentTime = 0; }; audioEl.preload = 'auto'; audioEl.volume = 0; }
+      try { await audioEl.play(); animate(audioEl, { volume: .9, duration: 2500, ease: 'linear' }); } catch { /* blocked or missing file */ }
       return;
     }
     if (!ctx) { init(); nextTime = ctx.currentTime + .15; }
@@ -1265,7 +1265,7 @@ const Music = (() => {
 
   return {
     prepare() {
-      if (CONFIG.music) { if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.preload = 'auto'; audioEl.volume = 0; } return; }
+      if (CONFIG.music) { if (!audioEl) { audioEl = new Audio(CONFIG.music); audioEl.loop = true; audioEl.ontimeupdate = () => { if (CONFIG.musicEnd && audioEl.currentTime > CONFIG.musicEnd) audioEl.currentTime = 0; }; audioEl.preload = 'auto'; audioEl.volume = 0; } return; }
       if (!ctx) { init(); nextTime = ctx.currentTime + .15; }
     },
     start() { if (pref() !== 'off') set(true); },
