@@ -533,6 +533,41 @@
     animation: foil2 11s ease-in-out infinite alternate; }
   @keyframes foil2 { 0%, 55% { background-position: 0 0; } 100% { background-position: 100% 0; } }
   @media (prefers-reduced-motion: reduce) { .write .wm, .write .wc { transform: none; } .write .wt { animation: none; } }
+
+  /* ---------- Prenup gallery ---------- */
+  .gallery h2 { font-size: 54px; }
+  .gallery .gsub { font-size: 11.5px; letter-spacing: .32em; color: var(--muted); }
+  .arch { width: min(80%, 330px); margin: 30px auto 0; aspect-ratio: 3 / 4; padding: 8px; border: 1px solid var(--gold); border-radius: 999px 999px 10px 10px;
+    background: var(--navy2); box-shadow: 0 26px 54px rgba(0, 0, 0, .5); cursor: zoom-in; position: relative; }
+  .arch::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(207, 167, 102, .35); border-radius: 999px 999px 7px 7px; pointer-events: none; }
+  .arch .inner { width: 100%; height: 100%; border-radius: 999px 999px 4px 4px; overflow: hidden; background: linear-gradient(110deg, #16294a 30%, #20396a 50%, #16294a 70%) 0 0 / 200% 100%; animation: phShimmer 1.6s linear infinite; }
+  .arch .inner.ld { animation: none; background: #16294a; }
+  .arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; opacity: 0; transition: opacity .9s ease; will-change: transform; }
+  .arch img.ld, .tile img.ld { opacity: 1; }
+  .mason { columns: 2; column-gap: 10px; margin-top: 36px; }
+  .tile { break-inside: avoid; margin: 0 0 10px; padding: 4px; border: 1px solid rgba(207, 167, 102, .55); background: var(--navy2); cursor: zoom-in; opacity: 0; -webkit-tap-highlight-color: transparent; }
+  .tile .pimg { min-height: 150px; background: linear-gradient(110deg, #16294a 30%, #20396a 50%, #16294a 70%) 0 0 / 200% 100%; animation: phShimmer 1.6s linear infinite; }
+  .tile .pimg.ld { min-height: 0; animation: none; background: none; }
+  .tile img { width: 100%; height: auto; display: block; opacity: 0; transition: opacity .8s ease; }
+  .gallery .gtap { font-family: var(--caps); font-size: 10.5px; letter-spacing: .28em; color: var(--muted); margin-top: 26px; text-transform: uppercase; }
+  @keyframes phShimmer { to { background-position: -200% 0; } }
+
+  #viewer { position: fixed; inset: 0; z-index: 95; background: rgba(4, 9, 20, .97); }
+  #viewer[hidden] { display: none; }
+  #viewer .vscroll { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior: contain; }
+  #viewer .vscroll::-webkit-scrollbar { display: none; }
+  #viewer .vslide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top) + 58px) 10px calc(env(safe-area-inset-bottom) + 22px); }
+  #viewer .vslide img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .55)); }
+  #viewer .vx { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold);
+    background: rgba(14, 26, 46, .85); color: var(--gold2); font-size: 28px; line-height: 1; cursor: pointer; }
+  #viewer .vcount { position: absolute; top: calc(env(safe-area-inset-top) + 24px); left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none;
+    font-family: var(--caps); font-size: 12px; letter-spacing: .32em; color: var(--gold2); }
+  #viewer .vnav { display: none; position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold);
+    background: rgba(14, 26, 46, .8); color: var(--gold2); font-size: 28px; cursor: pointer; }
+  #viewer .vnav.prev { left: 12px; } #viewer .vnav.next { right: 12px; }
+  @media (hover: hover) and (pointer: fine) { #viewer .vnav { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .tile { opacity: 1; } .arch img, .tile img { transition: none; } }
 </style>
 </head>
 <body class="locked">
@@ -743,6 +778,17 @@
     <div class="btns stg"><button class="btn solid" id="calBtn">Add to calendar</button></div>
   </section>
 
+  <!-- ============ PRENUP GALLERY ============ -->
+  <section class="gallery" id="gallery" data-anim="gallery" hidden>
+    <div class="marble"></div>
+    <p class="caps gsub stg" id="galSub"></p>
+    <h2 class="script stg" id="galTitle"></h2>
+    <div class="heart-div stg"><svg><use href="#heart"/></svg></div>
+    <figure class="arch stg" id="galArch" data-i="0"></figure>
+    <div class="mason" id="galGrid"></div>
+    <p class="gtap stg">Tap a photo to view</p>
+  </section>
+
   <!-- ============ CEREMONY & RECEPTION ============ -->
   <section class="venues" data-anim="venues">
     <div class="marble"></div>
@@ -867,6 +913,14 @@ const CONFIG = {
   rsvpBy: 'March 9, 2027',
   rsvpEmail: '',        // set an email to receive RSVPs (opens the guest's mail app), e.g. 'pj.ginalynn@gmail.com'
   hashtag: '#GodsGIEnuinegiftforPJ',
+  // Prenup photos: put the files in the "photos" folder and list them here, e.g. ['photos/01.jpg', 'photos/02.jpg'].
+  // The first photo is the large arched feature photo. Leave the list empty and the gallery stays hidden.
+  photos: [
+    'photos/01.jpg', 'photos/02.jpg', 'photos/03.jpg', 'photos/04.jpg', 'photos/05.jpg', 'photos/06.jpg', 'photos/07.jpg', 'photos/08.jpg', 'photos/09.jpg', 'photos/10.jpg',
+    'photos/11.jpg', 'photos/12.jpg', 'photos/13.jpg', 'photos/14.jpg', 'photos/15.jpg', 'photos/16.jpg', 'photos/17.jpg', 'photos/18.jpg', 'photos/19.jpg', 'photos/20.jpg',
+  ],
+  galleryTitle: 'Our Story',
+  gallerySub: 'Prenup moments',
   music: '',            // your own track, e.g. 'audio/song.mp3' (put the file next to index.html). Leave empty for the built-in soft ambience
   officer: '',          // Solemnizing Officer — shown only when filled in (it was blank in the sheet)
   // Each row: { t } shared title, or { tl, tr } separate titles; l / r are the left / right name lists.
@@ -1180,6 +1234,80 @@ $('#mapBtns').innerHTML = `
   $('#entourageList').innerHTML = rows.join('');
 }
 
+/* ---------- Prenup gallery ---------- */
+// ?demo previews the layout with placeholder pictures
+function demoPhotos() {
+  const sizes = [[900, 1200], [1200, 900], [900, 900], [800, 1200], [1200, 800], [900, 1200], [1000, 1000], [900, 1200], [1200, 900]];
+  const tones = [['#2a4472', '#d9b87a'], ['#1b2f55', '#e8c99b'], ['#33507f', '#c9a15f'], ['#243f6c', '#f0dcc0'], ['#1c3157', '#d4b27a'], ['#2d4a7c', '#e3c48c'], ['#223a63', '#f3e6cf'], ['#2a4472', '#cfa766'], ['#1f365e', '#ead3a8']];
+  return sizes.map(([w, h], i) => {
+    const [a, b] = tones[i % tones.length];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><g fill='#fff' fill-opacity='.18'><circle cx='${w * .38}' cy='${h * .38}' r='${w * .09}'/><circle cx='${w * .6}' cy='${h * .4}' r='${w * .085}'/><rect x='${w * .26}' y='${h * .5}' width='${w * .2}' height='${h * .4}' rx='${w * .08}'/><rect x='${w * .5}' y='${h * .52}' width='${w * .2}' height='${h * .38}' rx='${w * .08}'/></g><text x='50%' y='${h * .96}' text-anchor='middle' font-family='Georgia' font-size='${w * .04}' fill='#fff' fill-opacity='.7'>Prenup photo ${i + 1}</text></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  });
+}
+{
+  const list = new URLSearchParams(location.search).has('demo') ? demoPhotos() : (CONFIG.photos || []);
+  const sec = $('#gallery');
+  if (list.length) {
+    sec.hidden = false;
+    $('#galTitle').textContent = CONFIG.galleryTitle;
+    $('#galSub').textContent = CONFIG.gallerySub;
+    const alt = i => esc(`${CONFIG.shortNames} — prenup photo ${i + 1}`);
+    $('#galArch').innerHTML = `<div class="inner"><img src="${list[0]}" alt="${alt(0)}" decoding="async"></div>`;
+    $('#galGrid').innerHTML = list.slice(1).map((src, k) =>
+      `<figure class="tile" data-i="${k + 1}"><div class="pimg"><img src="${src}" alt="${alt(k + 1)}" loading="lazy" decoding="async"></div></figure>`).join('');
+    $$('#gallery img').forEach(img => {
+      const done = () => { img.classList.add('ld'); img.parentElement.classList.add('ld'); };
+      img.complete && img.naturalWidth ? done() : img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', () => (img.closest('.tile') || img.closest('.arch')).remove(), { once: true });
+    });
+
+    // Full-screen viewer: swipe left/right, arrows on desktop
+    const v = document.createElement('div');
+    v.id = 'viewer'; v.hidden = true;
+    v.innerHTML = `<button class="vx" type="button" aria-label="Close">×</button><div class="vcount"></div>
+      <div class="vscroll">${list.map((src, i) => `<div class="vslide"><img src="${src}" alt="${alt(i)}" loading="lazy" decoding="async"></div>`).join('')}</div>
+      <button class="vnav prev" type="button" aria-label="Previous photo">‹</button><button class="vnav next" type="button" aria-label="Next photo">›</button>`;
+    document.body.append(v);
+    const sc = $('.vscroll', v), cnt = $('.vcount', v), slides = $$('.vslide', v);
+    let idx = 0;
+    const label = () => { cnt.textContent = `${idx + 1} / ${list.length}`; };
+    const warm = i => [i - 1, i, i + 1].forEach(k => slides[k] && slides[k].firstElementChild.setAttribute('loading', 'eager'));
+    const open = i => {
+      idx = i; v.hidden = false; document.body.classList.add('locked');
+      warm(i); label();
+      sc.scrollTo({ left: i * sc.clientWidth, behavior: 'instant' });
+      if (!reduced) animate(v, { opacity: [0, 1], duration: 320, ease: 'outQuad' });
+    };
+    const close = () => { v.hidden = true; document.body.classList.remove('locked'); };
+    sc.addEventListener('scroll', () => {
+      const n = Math.round(sc.scrollLeft / sc.clientWidth);
+      if (n !== idx) { idx = n; label(); warm(n); }
+    }, { passive: true });
+    $('.vx', v).addEventListener('click', close);
+    $('.prev', v).addEventListener('click', () => sc.scrollBy({ left: -sc.clientWidth, behavior: 'smooth' }));
+    $('.next', v).addEventListener('click', () => sc.scrollBy({ left: sc.clientWidth, behavior: 'smooth' }));
+    v.addEventListener('click', e => { if (e.target.classList.contains('vslide')) close(); });
+    addEventListener('keydown', e => {
+      if (v.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') $('.next', v).click();
+      if (e.key === 'ArrowLeft') $('.prev', v).click();
+    });
+    sec.addEventListener('click', e => { const t = e.target.closest('[data-i]'); if (t) open(+t.dataset.i); });
+
+    // Photos rise in as they scroll into view
+    if (!reduced) {
+      const io = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        animate(en.target, { opacity: [0, 1], y: [30, 0], duration: 900, ease: 'outQuart' });
+      }), { threshold: .12 });
+      $$('.tile', sec).forEach(t => io.observe(t));
+    }
+  }
+}
+
 /* ---------- Calendar ---------- */
 const icsDate = s => new Date(s).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
 $('#calBtn').addEventListener('click', () => {
@@ -1460,6 +1588,11 @@ if (new URLSearchParams(location.search).has('skip')) { opened = true; finishInt
 const REVEALS = {
   stagger(el) {
     animate($$('.stg', el), { y: [36, 0], opacity: [0, 1], duration: TIMING.sectionReveal, delay: stagger(140), ease: 'outQuart' });
+  },
+  gallery(el) {
+    REVEALS.stagger(el);
+    const img = $('#galArch img', el);
+    if (img) animate(img, { scale: [1.14, 1], duration: 2600, ease: 'outQuart' });
   },
   venues(el) {
     REVEALS.stagger(el);
