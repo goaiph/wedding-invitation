@@ -143,8 +143,9 @@
   .card .place { font-family: var(--caps); font-size: 15px; letter-spacing: .08em; color: var(--gold); margin-top: 10px; line-height: 1.45; }
   .card .addr { font-style: italic; color: var(--ivory); margin-top: 6px; line-height: 1.4; }
   .card .when { font-family: var(--caps); font-size: 11.5px; letter-spacing: .18em; color: var(--ivory); margin-top: 12px; }
-  .card .hotel { width: 100%; max-width: 300px; display: block; margin: 14px auto 4px; overflow: visible; }
-  .hotel .win { fill: var(--gold2); opacity: 0; }
+  .vphoto { margin: 18px auto 20px; padding: 5px; border: 1px solid var(--gold2); }
+  .vphoto div { overflow: hidden; border: 3px solid var(--gold); }
+  .vphoto img { width: 100%; height: auto; aspect-ratio: 10 / 9; object-fit: cover; display: block; }
 
   /* ---------- Entourage ---------- */
   .entourage h2 { font-size: 52px; }
@@ -206,7 +207,7 @@
   .fleck { position: absolute; top: 0; left: 0; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle, #fff1cf 0%, #e6c891 45%, rgba(207, 167, 102, 0) 70%); opacity: 0; }
 
   @media (prefers-reduced-motion: reduce) {
-  .stg, [data-anim="fade"], .hero .reveal, .hero .names .ch, .hotel .win { opacity: 1 !important; }
+  .stg, [data-anim="fade"], .hero .reveal, .hero .names .ch { opacity: 1 !important; }
     .swatch i { transform: none; }
   }
 
@@ -892,7 +893,7 @@ const heart = '<div class="heart-div"><svg><use href="#heart"/></svg></div>';
 $('#ceremonyCard').innerHTML = `${corners()}
   <p class="lbl">The Ceremony</p>
   <h3>Holy Matrimony</h3>
-  ${heart}
+  <figure class="vphoto"><div><img src="images/church.webp" width="472" height="468" loading="lazy" decoding="async" alt="St. Columban church lit up at dusk" style="object-position:50% 30%"></div></figure>
   <p class="place">${esc(CONFIG.ceremony.place)}</p>
   <p class="addr">${esc(CONFIG.ceremony.city)}</p>
   <p class="when">${CONFIG.dateLong} · ${CONFIG.ceremony.time}</p>
@@ -902,42 +903,11 @@ $('#ceremonyCard').innerHTML = `${corners()}
 $('#receptionCard').innerHTML = `${corners()}
   <p class="lbl">The Reception</p>
   <h3>Reception to Follow</h3>
-  ${heart}
-  <svg class="hotel" viewBox="0 0 300 160" aria-hidden="true" id="hotelSvg"></svg>
+  <figure class="vphoto"><div><img src="images/hotel.webp" width="472" height="520" loading="lazy" decoding="async" alt="The Aurora Subic Hotel at night" style="object-position:50% 0%"></div></figure>
   <p class="place">${esc(CONFIG.reception.place)}</p>
   <p class="addr">${esc(CONFIG.reception.address)}</p>
   <p class="when">${CONFIG.dateLong} · ${CONFIG.reception.time}</p>
   <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="${mapUrl(CONFIG.reception.maps)}">View map</a></div>`;
-
-// Gold line drawing of the waterfront hotel with palms
-{
-  const palm = (x, h, lean = 3) => {
-    const tx = x + lean, ty = 122 - h;
-    let p = `<path class="ln" d="M${x} 122Q${x + lean * 1.6} ${122 - h / 2} ${tx} ${ty}"/>`;
-    for (const [dx, dy, cx, cy] of [[-22, 8, -12, -8], [22, 8, 12, -8], [-18, -4, -8, -12], [18, -4, 8, -12], [-26, 18, -16, 0], [26, 18, 16, 0], [0, -14, -3, -12]])
-      p += `<path class="ln" d="M${tx} ${ty}Q${tx + cx} ${ty + cy} ${tx + dx} ${ty + dy}"/>`;
-    return p;
-  };
-  let wins = '';
-  for (let y = 64; y <= 106; y += 10) for (let x = 90; x <= 206; x += 10)
-    if (!(y > 96 && x > 138 && x < 162)) wins += `<rect class="win" x="${x}" y="${y}" width="5" height="5"/>`;
-  for (let y = 40; y <= 50; y += 10) for (let x = 118; x <= 180; x += 10) wins += `<rect class="win" x="${x}" y="${y}" width="5" height="5"/>`;
-  let refl = '';
-  for (let i = 0; i < 16; i++) {
-    const x = 70 + i * 10 + (i % 3) * 2, y = 128 + (i % 4) * 5;
-    refl += `<path class="ln" d="M${x} ${y}h${4 + (i % 3) * 3}" style="opacity:.6"/>`;
-  }
-  $('#hotelSvg').innerHTML = `
-    <g style="stroke-width:1">
-      <path class="ln" d="M6 122H294"/>
-      <path class="ln" d="M82 122V58H218V122"/>
-      <path class="ln" d="M76 58H224M78 54H222"/>
-      <path class="ln" d="M110 54V34H190V54M106 34H194M150 34V24"/>
-      <path class="ln" d="M140 122V104H160V122M132 104H168"/>
-      ${palm(40, 70, -4)}${palm(62, 52, 3)}${palm(240, 66, 4)}${palm(262, 82, -3)}${palm(282, 50, 2)}
-      ${refl}
-    </g>${wins}`;
-}
 
 $('#swatches').innerHTML = CONFIG.motif.map(m => `<div class="swatch stg"><i style="background:${m.color}"></i>${m.name.toUpperCase()}</div>`).join('');
 
@@ -1491,9 +1461,7 @@ const REVEALS = {
   },
   venues(el) {
     REVEALS.stagger(el);
-    createTimeline()
-      .add(svg.createDrawable($$('.hotel .ln', el)), { draw: ['0 0', '0 1'], duration: 2200, delay: stagger(25), ease: 'inOutSine' }, 900)
-      .add($$('.hotel .win', el), { opacity: [0, .85], duration: 400, delay: stagger(12, { from: 'random' }), ease: 'outQuad' }, 2200);
+    animate($$('.vphoto img', el), { scale: [1.15, 1], duration: 2600, delay: stagger(200), ease: 'outQuart' });
   },
   motif(el) {
     REVEALS.stagger(el);
